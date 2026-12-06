@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>World Racer</title>
+<meta name="description" content="Free retro racer on real-world roads. Jump a roadster off Marine Drive or build your own town and race it.">
+<style>
+  html, body { margin: 0; height: 100%; background: #0b0f1a; overflow: hidden; }
+  #note { position: fixed; inset: 0; display: grid; place-items: center; color: #9aa4bf; font: 600 15px/1.4 system-ui, sans-serif; text-align: center; }
+  #game { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: block; background: transparent; }
+</style>
+</head>
+<body>
+<div id="note">Loading World Racer…<br>It plays online, so it needs an internet connection.</div>
+<iframe id="game" src="https://world-racer.vercel.app/omarchy" title="World Racer"
+  allow="autoplay; fullscreen; gamepad; accelerometer; gyroscope" allowfullscreen></iframe>
+<script>
+(function () {
+  var GAME_ORIGIN = 'https://world-racer.vercel.app';
+  var frame = document.getElementById('game');
+  var focusGame = function () { try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch (e) {} };
+  frame.addEventListener('load', function () { document.getElementById('note').style.display = 'none'; focusGame(); });
+  window.addEventListener('focus', focusGame);
+  window.addEventListener('pointerdown', focusGame);
+  // The game asks to leave (Q on its pause screen, Esc on its home screen): go back to the Game Vibes list.
+  window.addEventListener('message', function (e) {
+    if (e.origin === GAME_ORIGIN && e.source === frame.contentWindow && e.data && e.data.type === 'wr:leave') history.back();
+  });
+  // If a key reaches this page instead of the game, Esc still goes back.
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); history.back(); } else focusGame(); });
+})();
+</script>
+</body>
+</html>
