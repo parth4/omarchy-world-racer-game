@@ -20,15 +20,16 @@
   var GAME_ORIGIN = 'https://world-racer.vercel.app';
   var frame = document.getElementById('game');
   var focusGame = function () { try { frame.focus(); frame.contentWindow && frame.contentWindow.focus(); } catch (e) {} };
-  frame.addEventListener('load', function () { document.getElementById('note').style.display = 'none'; focusGame(); });
+  var loaded = false;
+  frame.addEventListener('load', function () { loaded = true; document.getElementById('note').style.display = 'none'; focusGame(); setTimeout(focusGame, 300); setTimeout(focusGame, 1200); });
   window.addEventListener('focus', focusGame);
   window.addEventListener('pointerdown', focusGame);
   // The game asks to leave (Q on its pause screen, Esc on its home screen): go back to the Game Vibes list.
   window.addEventListener('message', function (e) {
     if (e.origin === GAME_ORIGIN && e.source === frame.contentWindow && e.data && e.data.type === 'wr:leave') history.back();
   });
-  // If a key reaches this page instead of the game, Esc still goes back.
-  window.addEventListener('keydown', function (e) { if (e.key === 'Escape') { e.preventDefault(); history.back(); } else focusGame(); });
+  // A key that lands here instead of in the game hands focus to the game. If the game never loaded (offline), Esc still goes back.
+  window.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !loaded) { e.preventDefault(); history.back(); } else focusGame(); });
 })();
 </script>
 </body>
